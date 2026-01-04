@@ -21,9 +21,23 @@ class HomeScreen extends StatelessWidget {
             fontSize: 24,
             fontWeight: FontWeight.bold,
             fontFamily: 'Roboto',
+            color: Colors.black, // Black text for contrast
           ),
         ),
         centerTitle: true,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Color.fromARGB(255, 255, 223, 88), // Light Yellow
+                Color.fromARGB(255, 255, 153, 51), // Orange-Gold
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
+        elevation: 4, // Adds slight shadow
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -36,50 +50,22 @@ class HomeScreen extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
-                                spreadRadius: 3,
-                                blurRadius: 8,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: CustomButton(
-                            title: 'Health & Wellness',
-                            onPressed: () {
-                              Navigator.pushNamed(context, '/health_wellness');
-                            },
-                            icon: Icons.health_and_safety,
-                          ),
+                        child: CustomButton(
+                          title: 'Health & Wellness',
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/health_wellness');
+                          },
+                          icon: Icons.health_and_safety,
                         ),
                       ),
                       const SizedBox(width: 20),
                       Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
-                                spreadRadius: 3,
-                                blurRadius: 8,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: CustomButton(
-                            title: 'Fitness',
-                            onPressed: () {
-                              Navigator.pushNamed(context, '/fitness');
-                            },
-                            icon: Icons.fitness_center,
-                          ),
+                        child: CustomButton(
+                          title: 'Fitness',
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/fitness');
+                          },
+                          icon: Icons.fitness_center,
                         ),
                       ),
                     ],
@@ -88,51 +74,22 @@ class HomeScreen extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
-                                spreadRadius: 3,
-                                blurRadius: 8,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: CustomButton(
-                            title: 'Social Connections',
-                            onPressed: () {
-                              Navigator.pushNamed(
-                                  context, '/social_connections');
-                            },
-                            icon: Icons.people,
-                          ),
+                        child: CustomButton(
+                          title: 'Social Connections',
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/social_connections');
+                          },
+                          icon: Icons.people,
                         ),
                       ),
                       const SizedBox(width: 20),
                       Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
-                                spreadRadius: 3,
-                                blurRadius: 8,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: CustomButton(
-                            title: 'Devotional Features',
-                            onPressed: () {
-                              Navigator.pushNamed(context, '/devotional');
-                            },
-                            icon: Icons.self_improvement,
-                          ),
+                        child: CustomButton(
+                          title: 'Devotion',
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/devotional');
+                          },
+                          icon: Icons.self_improvement,
                         ),
                       ),
                     ],
@@ -141,50 +98,22 @@ class HomeScreen extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
-                                spreadRadius: 3,
-                                blurRadius: 8,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: CustomButton(
-                            title: 'Entertainment',
-                            onPressed: () {
-                              Navigator.pushNamed(context, '/entertainment');
-                            },
-                            icon: Icons.music_note,
-                          ),
+                        child: CustomButton(
+                          title: 'Entertainment',
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/entertainment');
+                          },
+                          icon: Icons.theater_comedy,
                         ),
                       ),
                       const SizedBox(width: 20),
                       Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
-                                spreadRadius: 3,
-                                blurRadius: 8,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: CustomButton(
-                            title: 'Guardian Control',
-                            onPressed: () {
-                              Navigator.pushNamed(context, '/guardian');
-                            },
-                            icon: Icons.security,
-                          ),
+                        child: CustomButton(
+                          title: 'Guardian Control',
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/guardian');
+                          },
+                          icon: Icons.security,
                         ),
                       ),
                     ],
@@ -197,8 +126,10 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: BottomAppBar(
-        color: Color.fromARGB(255, 244, 184, 5), // Amber color
         shape: const CircularNotchedRectangle(),
+        elevation: 4,
+        color:
+            const Color.fromARGB(255, 255, 153, 51), // ✅ Changed to solid white
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
           child: Row(

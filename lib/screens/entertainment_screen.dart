@@ -1,52 +1,45 @@
 import 'package:flutter/material.dart';
-import './helpline_screen.dart';
-import './post_sharing_screen.dart'; // Import PostSharingScreen
-import './games_screen.dart'; // Import GamesScreen
-import './music_screen.dart'; // Import MusicScreen
-import './movies_screen.dart'; // Import MoviesScreen
+import '/screens/helpline_screen.dart';
+import '/screens/games_screen.dart';
+import '/screens/music_screen.dart';
 
 class EntertainmentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Entertainment',
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            fontFamily: 'Roboto',
-            color: Color.fromARGB(255, 5, 5, 5),
+    return WillPopScope(
+      onWillPop: () async => true,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            'Entertainment',
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Roboto',
+              color: Colors.black,
+            ),
           ),
-        ),
-        backgroundColor: Color.fromARGB(255, 244, 184, 5), // Amber color
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: ListView(
-          children: [
-            // Post Sharing
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: _buildListTile(
-                context,
-                icon: Icons.share,
-                title: 'Post Sharing',
-                subtitle: 'Share updates with friends and family.',
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => PostSharingScreen(),
-                    ),
-                  );
-                },
+          centerTitle: true,
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color.fromARGB(255, 255, 223, 88), // Light Yellow
+                  Color.fromARGB(255, 255, 153, 51), // Orange-Gold
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
             ),
-            // Games
-            Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: _buildListTile(
+          ),
+          elevation: 4,
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildCategoryTile(
                 context,
                 icon: Icons.videogame_asset,
                 title: 'Games',
@@ -54,126 +47,111 @@ class EntertainmentScreen extends StatelessWidget {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) => GamesScreen(),
-                    ),
+                    MaterialPageRoute(builder: (context) => GamesScreen()),
                   );
                 },
               ),
-            ),
-            // Music
-            Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: _buildListTile(
+              SizedBox(height: 45),
+              _buildCategoryTile(
                 context,
                 icon: Icons.music_note,
                 title: 'Music',
-                subtitle: 'Enjoy personalized playlists,soothing tracks.',
+                subtitle: 'Enjoy personalized playlists and soothing tracks.',
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) => MusicScreen(),
-                    ),
-                  );
-                },
-              ),
-            ),
-            // Movies
-            Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: _buildListTile(
-                context,
-                icon: Icons.movie,
-                title: 'Movies',
-                subtitle: 'Watch classic movies for entertainment.',
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => MoviesScreen(),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: BottomAppBar(
-        color:
-            Color.fromARGB(255, 244, 184, 5), // Amber color for bottom navbar
-        shape: const CircularNotchedRectangle(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.home, color: Colors.black, size: 30),
-                onPressed: () {
-                  Navigator.pushNamed(context, '/home');
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.help_outline,
-                    color: Colors.black, size: 30),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => HelplineScreen()),
+                    MaterialPageRoute(builder: (context) => MusicScreen()),
                   );
                 },
               ),
             ],
           ),
         ),
+        bottomNavigationBar: BottomAppBar(
+          color: Color.fromARGB(255, 255, 153, 51), // Orange-Gold
+          shape: CircularNotchedRectangle(),
+          child: SafeArea(
+            child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.home, color: Colors.black, size: 30),
+                    onPressed: () {
+                      Navigator.popUntil(context, ModalRoute.withName('/home'));
+                    },
+                  ),
+                  IconButton(
+                    icon:
+                        Icon(Icons.help_outline, color: Colors.black, size: 30),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => HelplineScreen()),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  // Helper method to build ListTile with common styling
-  Widget _buildListTile(
+  Widget _buildCategoryTile(
     BuildContext context, {
     required IconData icon,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return Padding(
-      padding: const EdgeInsets.all(10.0),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12.0),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.4),
-              spreadRadius: 2,
-              blurRadius: 5,
-              offset: Offset(0, 3), // Changes the position of the shadow
-            ),
+    return Container(
+      height: 200,
+      width: double.infinity,
+      margin: EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12.0),
+        gradient: LinearGradient(
+          colors: [
+            Color.fromARGB(255, 255, 223, 88), // Light Yellow
+            Color.fromARGB(255, 255, 153, 51), // Orange-Gold
           ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        child: ListTile(
-          leading: Icon(icon, size: 40), // Larger Icon
-          title: Text(
-            title,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: Color.fromARGB(255, 5, 5, 5),
-            ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.4),
+            spreadRadius: 2,
+            blurRadius: 5,
+            offset: Offset(0, 3),
           ),
-          subtitle: Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 18,
-              color: Color.fromARGB(255, 5, 5, 5),
-            ),
+        ],
+      ),
+      child: ListTile(
+        contentPadding: EdgeInsets.all(20.0),
+        leading: Icon(icon, size: 50, color: Colors.black),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
           ),
-          onTap: onTap,
         ),
+        subtitle: Text(
+          subtitle,
+          style: TextStyle(
+            fontSize: 18,
+            color: Colors.black,
+          ),
+        ),
+        onTap: onTap,
       ),
     );
   }

@@ -17,18 +17,34 @@ class _MedicationRemindersScreenState extends State<MedicationRemindersScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: const Text(
           'Medication Reminders',
           style: TextStyle(
-              fontSize: 28, fontWeight: FontWeight.bold, color: Colors.black),
+            fontSize: 28,
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
+          ),
         ),
-        backgroundColor: Color.fromARGB(255, 244, 184, 5),
+        centerTitle: true,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Color.fromARGB(255, 255, 223, 88), // Light Yellow
+                Color.fromARGB(255, 255, 153, 51), // Orange-Gold
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
+        elevation: 4,
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: _medicationsRef.orderBy('reminderTime').snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -36,7 +52,7 @@ class _MedicationRemindersScreenState extends State<MedicationRemindersScreen> {
           }
 
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return Center(
+            return const Center(
               child: Text(
                 'No medication reminders added.',
                 textAlign: TextAlign.center,
@@ -55,26 +71,57 @@ class _MedicationRemindersScreenState extends State<MedicationRemindersScreen> {
                   (reminder['reminderTime'] as Timestamp).toDate();
 
               return Card(
-                margin: EdgeInsets.symmetric(vertical: 8),
+                margin: const EdgeInsets.symmetric(vertical: 8),
                 child: ListTile(
                   title: Text(
                     reminder['medicationName'],
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
                     "Time: ${DateFormat.jm().format(reminderTime)}\nDosage: ${reminder['dosageSchedule']}",
-                    style: TextStyle(fontSize: 16),
+                    style: const TextStyle(fontSize: 16),
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: Icon(Icons.edit, color: Colors.blue),
+                        icon: const Icon(Icons.edit, color: Colors.blue),
                         onPressed: () => _showEditReminderDialog(reminder),
                       ),
                       IconButton(
-                        icon: Icon(Icons.delete, color: Colors.red),
+                        icon: const Icon(Icons.delete, color: Colors.red),
                         onPressed: () => _deleteReminder(reminder.id),
+                      ),
+                      Builder(
+                        builder: (context) {
+                          final data = reminder.data()
+                              as Map<String, dynamic>?; // Explicit cast
+                          final isConfirmed =
+                              data?['confirmedByUser'] ?? false; // Safe access
+
+                          return isConfirmed
+                              ? ElevatedButton(
+                                  onPressed: () =>
+                                      _undoConfirmation(reminder.id),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.red,
+                                    foregroundColor: Colors.white,
+                                  ),
+                                  child: const Text("Undo"),
+                                )
+                              : ElevatedButton(
+                                  onPressed: () => _confirmMedication(
+                                      reminder.id,
+                                      (reminder['reminderTime'] as Timestamp)
+                                          .toDate()),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.green,
+                                    foregroundColor: Colors.white,
+                                  ),
+                                  child: const Text("Confirm"),
+                                );
+                        },
                       ),
                     ],
                   ),
@@ -86,11 +133,50 @@ class _MedicationRemindersScreenState extends State<MedicationRemindersScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddReminderDialog,
-        backgroundColor: Color.fromARGB(255, 244, 184, 5),
-        child: Icon(Icons.add, color: Colors.black),
+        backgroundColor: const Color.fromARGB(255, 255, 153, 51), // Orange-Gold
+        child: const Icon(Icons.add, color: Colors.black),
         tooltip: 'Add Medication Reminder',
       ),
     );
+  }
+
+  void _undoConfirmation(String docId) async {
+    await _medicationsRef.doc(docId).update({
+      'confirmedByUser': false,
+      'confirmationTimestamp': null, // Remove timestamp
+    });
+  }
+
+  void _confirmMedication(String docId, DateTime currentReminderTime) async {
+    bool? confirm = await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Confirm Medication"),
+        content: const Text("Did you take the medicine?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text("No", style: TextStyle(color: Colors.red)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text("Yes", style: TextStyle(color: Colors.green)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      DateTime nextReminderTime =
+          currentReminderTime.add(const Duration(days: 1));
+
+      await _medicationsRef.doc(docId).update({
+        'confirmedByUser': true,
+        'confirmationTimestamp': DateTime.now().toIso8601String(),
+        'reminderTime':
+            Timestamp.fromDate(nextReminderTime), // Move to next day
+      });
+    }
   }
 
   void _deleteReminder(String docId) async {
@@ -130,7 +216,8 @@ class _MedicationRemindersScreenState extends State<MedicationRemindersScreen> {
                   children: [
                     TextFormField(
                       initialValue: medicationName,
-                      decoration: InputDecoration(labelText: "Medication Name"),
+                      decoration:
+                          const InputDecoration(labelText: "Medication Name"),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return "Please enter a medication name";
@@ -141,11 +228,11 @@ class _MedicationRemindersScreenState extends State<MedicationRemindersScreen> {
                         medicationName = value;
                       },
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     Row(
                       children: [
                         Text("Time: ${selectedTime.format(context)}"),
-                        Spacer(),
+                        const Spacer(),
                         TextButton(
                           onPressed: () async {
                             TimeOfDay? pickedTime = await showTimePicker(
@@ -158,14 +245,15 @@ class _MedicationRemindersScreenState extends State<MedicationRemindersScreen> {
                               });
                             }
                           },
-                          child: Text("Select Time"),
+                          child: const Text("Select Time"),
                         ),
                       ],
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
                       value: dosageSchedule,
-                      decoration: InputDecoration(labelText: "Dosage Schedule"),
+                      decoration:
+                          const InputDecoration(labelText: "Dosage Schedule"),
                       items: ["1-0-1", "0-1-0", "1-1-1", "0-0-1", "1-1-0"]
                           .map((String value) {
                         return DropdownMenuItem<String>(
@@ -185,14 +273,13 @@ class _MedicationRemindersScreenState extends State<MedicationRemindersScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text("Cancel", style: TextStyle(color: Colors.black)),
+                  child: const Text("Cancel",
+                      style: TextStyle(color: Colors.black)),
                 ),
                 CustomButton(
                   title: reminder == null ? "Add" : "Update",
                   onPressed: () => _saveReminder(medicationName, selectedTime,
                       dosageSchedule, reminder?.id),
-                  color: Color.fromARGB(255, 244, 184, 5),
-                  textColor: Colors.black,
                 ),
               ],
             );
